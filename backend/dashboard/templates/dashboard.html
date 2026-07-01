@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>OSINT Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🕵️ OSINT Report Dashboard</h1>
+        <p class="subtitle">Daftar hasil recon dari bot Telegram</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Waktu</th>
+                    <th>Client</th>
+                    <th>Tipe</th>
+                    <th>Query</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reports %}
+                <tr>
+                    <td>{{ r.created_at.strftime("%d-%m-%Y %H:%M") }}</td>
+                    <td>{{ r.client.username or r.client.telegram_id }}</td>
+                    <td><span class="badge badge-{{ r.query_type.value }}">{{ r.query_type.value }}</span></td>
+                    <td>{{ r.query_value }}</td>
+                    <td><span class="status status-{{ r.status.value }}">{{ r.status.value }}</span></td>
+                    <td><a href="/dashboard/report/{{ r.id }}">Lihat</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6">Belum ada report.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

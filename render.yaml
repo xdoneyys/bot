@@ -1,0 +1,37 @@
+databases:
+  - name: osint-db
+    plan: free
+    databaseName: osint
+    user: osint
+
+services:
+  # Backend API + Dashboard
+  - type: web
+    name: osint-backend
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r backend/requirements.txt"
+    startCommand: "uvicorn backend.main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: osint-db
+          property: connectionString
+      - key: SERPAPI_KEY
+        sync: false
+
+  # Bot Telegram (worker, polling mode)
+  - type: worker
+    name: osint-bot
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r bot/requirements.txt"
+    startCommand: "python bot/main.py"
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: BACKEND_URL
+        fromService:
+          type: web
+          name: osint-backend
+          property: host

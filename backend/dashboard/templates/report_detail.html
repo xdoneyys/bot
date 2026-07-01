@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Detail Report - OSINT Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <a href="/dashboard" class="back-link">&larr; Kembali</a>
+        <h1>Detail Report</h1>
+
+        <div class="meta-box">
+            <p><strong>Client:</strong> {{ report.client.username or report.client.telegram_id }}</p>
+            <p><strong>Tipe:</strong> {{ report.query_type.value }}</p>
+            <p><strong>Query:</strong> {{ report.query_value }}</p>
+            <p><strong>Status:</strong> <span class="status status-{{ report.status.value }}">{{ report.status.value }}</span></p>
+            <p><strong>Dibuat:</strong> {{ report.created_at.strftime("%d-%m-%Y %H:%M:%S") }}</p>
+            {% if report.finished_at %}
+            <p><strong>Selesai:</strong> {{ report.finished_at.strftime("%d-%m-%Y %H:%M:%S") }}</p>
+            {% endif %}
+        </div>
+
+        {% if report.error_message %}
+        <div class="error-box">
+            <strong>Error:</strong> {{ report.error_message }}
+        </div>
+        {% endif %}
+
+        {% if result %}
+        <h2>Hasil (Raw JSON)</h2>
+        <pre class="json-box">{{ result | tojson(indent=2) }}</pre>
+        {% endif %}
+    </div>
+</body>
+</html>
